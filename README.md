@@ -249,24 +249,35 @@ nextflow run Juke34/AliNe -r v1.5.0 --help
 
 ### Profile
 
-To run the workflow you must select a profile according to the container platform you want to use:   
-- `singularity`, a profile using Singularity to run the containers
-- `docker`, a profile using Docker to run the containers
+Profiles configure the container runtime, execution resources, or test data. You can combine profiles by separating their names with commas. Select one container profile:
 
-The command will look like that: 
+- `docker` enables Docker and loads the software container configuration.
+- `singularity` enables Singularity and loads the software container configuration.
+
+The `local` resource configuration is included by default. You can also select these execution profiles:
+
+- `local` explicitly loads the local resource configuration.
+- `hpc` loads the HPC process resource settings; it does not select a scheduler.
+- `itrop` configures the ITROP Slurm executor (including its `normal` queue and `/scratch-ib` scratch path) and enables Singularity. This profile is site-specific; adjust its settings for your cluster.
+- `debug` prints the environment before each process runs.
+
+Test profiles configure example inputs and parameters. Pair one with `docker` or `singularity` to run it:
+
+- `test_illumina_single` and `test_illumina_paired` run the short-read examples.
+- `test_ont` and `test_pacbio` run the ONT and PacBio examples.
+- `test_csv` uses the example CSV input.
+- `test_remote` uses example reads and a reference hosted remotely; it requires network access.
+
+For example, to run the workflow with Docker:
 
 ```bash
-nextflow run Juke34/AliNe -r v1.5.0 -profile docker <rest of paramaters>
+nextflow run Juke34/AliNe -r v1.5.0 -profile docker <rest of parameters>
 ```
 
-Another profile is available (/!\\ actually not yet implemented):
-
-- `slurm`, to add if your system has a slurm executor (local by default) 
-
-The use of the `slurm` profile  will give a command like this one:
+To run a bundled single-read test with Singularity:
 
 ```bash
-nextflow run Juke34/AliNe -r v1.5.0 -profile singularity,slurm <rest of paramaters>
+nextflow run Juke34/AliNe -r v1.5.0 -profile singularity,test_illumina_single
 ```
 
 ### Example
