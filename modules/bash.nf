@@ -145,6 +145,15 @@ process check_aligner{
             }
         }
 
+        if ("minibwa" in aligner_list ){
+            if (meta.read_type == "pacbio" || meta.read_type == "ont"){
+                log.info "${meta.uid} => Minibwa is intended for accurate long reads (for noisy long reads use minimap2) and does not support spliced read alignments!"
+            }
+            if (meta.data_type?.toString()?.toLowerCase() == "rna"){
+                log.info "${meta.uid} => Minibwa does not support spliced read alignments!"
+            }
+        }
+
         // ---- minimap2 tool ---
         // Force -a option to be sure to get sam output
         if ("minimap2" in aligner_list ){
@@ -486,6 +495,10 @@ process check_aligner_params{
         if ( "last" in aligner_list ){
             def last_options = aligner_options_map.last_options ?: ""
             meta.last_options = last_options
+        }
+
+        if ("minibwa" in aligner_list ){
+            meta.minibwa_options = aligner_options_map.minibwa_options ?: ""
         }
 
         // ---- minimap2 tool ---

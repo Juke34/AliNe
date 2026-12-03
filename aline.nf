@@ -37,7 +37,7 @@ params.annotation = ""
 params.trimming_fastp = false
 
 // Aligner params
-align_tools = [ 'bbmap', 'bowtie', 'bowtie2', 'bwaaln', 'bwamem', 'bwamem2', 'bwamem3', 'bwasw', 'bwafastalignmem', 'dragmap', 'graphmap2', 'hisat2', 'kallisto', 'last', 'minimap2', 'novoalign', 'nucmer', 'ngmlr', 'salmon', 'star', 'subread', 'sublong' ]
+align_tools = [ 'bbmap', 'bowtie', 'bowtie2', 'bwaaln', 'bwamem', 'bwamem2', 'bwamem3', 'bwasw', 'bwafastalignmem', 'dragmap', 'graphmap2', 'hisat2', 'kallisto', 'last', 'minibwa', 'minimap2', 'novoalign', 'nucmer', 'ngmlr', 'salmon', 'star', 'subread', 'sublong' ]
 params.aligner = ''
 params.bbmap_options      = ''
 params.bowtie_options     = ''
@@ -57,6 +57,8 @@ params.kallisto_options   = ''
 params.kallisto_index_options = '' // e.g. to use --distinguish, --make-unique, etc...
 params.last_options       = ''
 params.last_index_options = ''
+params.minibwa_options    = ''
+params.minibwa_index_options = ''
 params.minimap2_options   = '' 
 params.minimap2_index_options = '' //  -k, -w, -H and -I
 params.ngmlr_options      = ''
@@ -285,12 +287,13 @@ include {fastqc as fastqc_raw; fastqc as fastqc_fastp} from "$baseDir/modules/fa
 include {fastqc_ali as fastqc_ali_bbmap; fastqc_ali as fastqc_ali_bowtie ; fastqc_ali as fastqc_ali_bowtie2 ; 
     fastqc_ali as fastqc_ali_bwaaln; fastqc_ali as fastqc_ali_bwamem; fastqc_ali as fastqc_ali_bwamem2; fastqc_ali as fastqc_ali_bwamem3; fastqc_ali as fastqc_ali_bwasw; fastqc_ali as fastqc_ali_bwafastalignaln;
     fastqc_ali as fastqc_ali_bwafastalignmem;  fastqc_ali as fastqc_ali_bwafastalignsw; fastqc_ali as fastqc_ali_dragmap; fastqc_ali as fastqc_ali_graphmap2 ; 
-    fastqc_ali as fastqc_ali_hisat2; fastqc_ali as fastqc_ali_kallisto; fastqc_ali as fastqc_ali_last; fastqc_ali as fastqc_ali_minimap2; fastqc_ali as fastqc_ali_ngmlr; 
+    fastqc_ali as fastqc_ali_hisat2; fastqc_ali as fastqc_ali_kallisto; fastqc_ali as fastqc_ali_last; fastqc_ali as fastqc_ali_minibwa; fastqc_ali as fastqc_ali_minimap2; fastqc_ali as fastqc_ali_ngmlr;
     fastqc_ali as fastqc_ali_novoalign ; fastqc_ali as fastqc_ali_nucmer;  fastqc_ali as fastqc_ali_salmon; fastqc_ali as fastqc_ali_star; fastqc_ali as fastqc_ali_subread ; 
     fastqc_ali as fastqc_ali_sublong } from "$baseDir/modules/fastqc.nf"
 include {hisat2_index; hisat2} from "$baseDir/modules/hisat2.nf"
 include {kallisto_index; kallisto} from "$baseDir/modules/kallisto.nf"
 include {last_index; last} from "$baseDir/modules/last.nf"
+include {minibwa_index; minibwa} from "$baseDir/modules/minibwa.nf"
 include {minimap2_index; minimap2} from "$baseDir/modules/minimap2.nf"
 include {multiqc} from "$baseDir/modules/multiqc.nf"
 include {ngmlr} from "$baseDir/modules/ngmlr.nf"
@@ -303,28 +306,28 @@ include {samtools_sam2bam_nucmer; samtools_sam2bam as samtools_sam2bam_bowtie; s
          samtools_sam2bam as samtools_sam2bam_bwaaln; samtools_sam2bam as samtools_sam2bam_bwamem; samtools_sam2bam as samtools_sam2bam_bwamem2; samtools_sam2bam as samtools_sam2bam_bwamem3;
          samtools_sam2bam as samtools_sam2bam_bwasw; samtools_sam2bam as samtools_sam2bam_bwafastalignaln;  samtools_sam2bam as samtools_sam2bam_bwafastalignmem; 
          samtools_sam2bam as samtools_sam2bam_bwafastalignsw; samtools_sam2bam as samtools_sam2bam_dragmap; samtools_sam2bam as samtools_sam2bam_graphmap2; samtools_sam2bam as samtools_sam2bam_hisat2;
-         samtools_sam2bam as samtools_sam2bam_last; samtools_sam2bam as samtools_sam2bam_minimap2; 
+         samtools_sam2bam as samtools_sam2bam_last; samtools_sam2bam as samtools_sam2bam_minibwa; samtools_sam2bam as samtools_sam2bam_minimap2;
          samtools_sam2bam as samtools_sam2bam_ngmlr; samtools_sam2bam as samtools_sam2bam_novoalign; samtools_sam2bam as samtools_sam2bam_salmon } from "$baseDir/modules/samtools.nf"
 include {samtools_bam2cram as samtools_bam2cram_star; samtools_bam2cram as samtools_bam2cram_subread} from "$baseDir/modules/samtools.nf"
 include {samtools_view_filter as samtools_view_filter_star; samtools_view_filter as samtools_view_filter_subread} from "$baseDir/modules/samtools.nf"
 include {samtools_sort as samtools_sort_bbmap; samtools_sort as samtools_sort_bowtie; samtools_sort as samtools_sort_bowtie2; samtools_sort as samtools_sort_bwaaln; 
          samtools_sort as samtools_sort_bwamem; samtools_sort as samtools_sort_bwamem2; samtools_sort as samtools_sort_bwamem3; samtools_sort as samtools_sort_bwasw; samtools_sort as samtools_sort_bwafastalignaln;
          samtools_sort as samtools_sort_bwafastalignmem; samtools_sort as samtools_sort_bwafastalignsw; samtools_sort as samtools_sort_dragmap; samtools_sort as samtools_sort_graphmap2; 
-         samtools_sort as samtools_sort_hisat2; samtools_sort as samtools_sort_kallisto; samtools_sort as samtools_sort_last; samtools_sort as samtools_sort_minimap2; samtools_sort as samtools_sort_ngmlr; 
+         samtools_sort as samtools_sort_hisat2; samtools_sort as samtools_sort_kallisto; samtools_sort as samtools_sort_last; samtools_sort as samtools_sort_minibwa; samtools_sort as samtools_sort_minimap2; samtools_sort as samtools_sort_ngmlr;
          samtools_sort as samtools_sort_novoalign;  samtools_sort as samtools_sort_nucmer; samtools_sort as samtools_sort_salmon;
          samtools_sort as samtools_sort_sublong; } from "$baseDir/modules/samtools.nf"
 include {samtools_stats as samtools_stats_ali_bbmap; samtools_stats as samtools_stats_ali_bowtie; samtools_stats as samtools_stats_ali_bowtie2 ;
          samtools_stats as samtools_stats_ali_bwaaln; samtools_stats as samtools_stats_ali_bwamem; samtools_stats as samtools_stats_ali_bwamem2; samtools_stats as samtools_stats_ali_bwamem3;
          samtools_stats as samtools_stats_ali_bwasw; samtools_stats as samtools_stats_ali_bwafastalignaln; samtools_stats as samtools_stats_ali_bwafastalignmem; 
          samtools_stats as samtools_stats_ali_bwafastalignsw; samtools_stats as samtools_stats_ali_dragmap; samtools_stats as samtools_stats_ali_graphmap2; samtools_stats as samtools_stats_ali_hisat2; 
-         samtools_stats as samtools_stats_ali_kallisto; samtools_stats as samtools_stats_ali_last; samtools_stats as samtools_stats_ali_minimap2; samtools_stats as samtools_stats_ali_ngmlr; 
+         samtools_stats as samtools_stats_ali_kallisto; samtools_stats as samtools_stats_ali_last; samtools_stats as samtools_stats_ali_minibwa; samtools_stats as samtools_stats_ali_minimap2; samtools_stats as samtools_stats_ali_ngmlr;
          samtools_stats as samtools_stats_ali_novoalign ; samtools_stats as samtools_stats_ali_nucmer; samtools_stats as samtools_stats_ali_salmon; samtools_stats as samtools_stats_ali_star; 
          samtools_stats as samtools_stats_ali_subread; samtools_stats as samtools_stats_ali_sublong } from "$baseDir/modules/samtools.nf"
 include {samtools_merge_bam_if_paired} from "$baseDir/modules/samtools.nf"
 include {samtools_index as samtools_index_bbmap; samtools_index as samtools_index_bowtie; samtools_index as samtools_index_bowtie2; samtools_index as samtools_index_bwaaln;
          samtools_index as samtools_index_bwamem; samtools_index as samtools_index_bwamem2; samtools_index as samtools_index_bwamem3; samtools_index as samtools_index_bwasw; samtools_index as samtools_index_bwafastalignaln;
          samtools_index as samtools_index_bwafastalignmem; samtools_index as samtools_index_bwafastalignsw; samtools_index as samtools_index_dragmap; samtools_index as samtools_index_graphmap2;
-         samtools_index as samtools_index_hisat2; samtools_index as samtools_index_kallisto; samtools_index as samtools_index_last; samtools_index as samtools_index_minimap2;
+         samtools_index as samtools_index_hisat2; samtools_index as samtools_index_kallisto; samtools_index as samtools_index_last; samtools_index as samtools_index_minibwa; samtools_index as samtools_index_minimap2;
          samtools_index as samtools_index_ngmlr; samtools_index as samtools_index_novoalign; samtools_index as samtools_index_nucmer; samtools_index as samtools_index_salmon;
          samtools_index as samtools_index_star; samtools_index as samtools_index_subread; samtools_index as samtools_index_sublong} from "$baseDir/modules/samtools.nf"
 include {seqtk_sample; seqtk_sample as seqtk_sample2} from "$baseDir/modules/seqtk.nf" 
@@ -814,32 +817,7 @@ workflow {
         // ------------------------------------------------------------------------------------------------
         log.info """Adapt aligner parameters ..."""
         // Create a map of all aligner options to pass explicitly (avoids params object in cache hash)
-        def aligner_options_map = [
-            bbmap_options: params.bbmap_options ?: "",
-            bowtie_options: params.bowtie_options ?: "",
-            bowtie2_options: params.bowtie2_options ?: "",
-            bwaaln_options: params.bwaaln_options ?: "",
-            bwamem_options: params.bwamem_options ?: "",
-            bwamem2_options: params.bwamem2_options ?: "",
-            bwamem3_options: params.bwamem3_options ?: "",
-            bwasw_options: params.bwasw_options ?: "",
-            bwafastalignaln_options: params.bwafastalignaln_options ?: "",
-            bwafastalignmem_options: params.bwafastalignmem_options ?: "",
-            bwafastalignsw_options: params.bwafastalignsw_options ?: "",
-            dragmap_options: params.dragmap_options ?: "",
-            graphmap2_options: params.graphmap2_options ?: "",
-            hisat2_options: params.hisat2_options ?: "",
-            kallisto_options: params.kallisto_options ?: "",
-            last_options: params.last_options ?: "",
-            minimap2_options: params.minimap2_options ?: "",
-            ngmlr_options: params.ngmlr_options ?: "",
-            novoalign_options: params.novoalign_options ?: "",
-            nucmer_options: params.nucmer_options ?: "",
-            salmon_options: params.salmon_options ?: "",
-            star_options: params.star_options ?: "",
-            subread_options: params.subread_options ?: "",
-            sublong_options: params.sublong_options ?: ""
-        ]
+        def aligner_options_map = getAlignerOptions()
         check_aligner_params( raw_reads_trim_length_lib, aligner_list, annotation.collect(), aline_processed_params, params.relax, aligner_options_map )
         reads = check_aligner_params.out[0]
         params.debug && reads.view()
@@ -1257,6 +1235,26 @@ workflow {
             }
         }
 
+        // ------------------- minibwa -----------------
+        if ("minibwa" in aligner_list ){
+            minibwa_index(reference.collect(), "alignment/minibwa/indicies", params.minibwa_index_options)
+            minibwa(reads, reference.collect(), minibwa_index.out.collect(), "alignment/minibwa")
+            logs.concat(minibwa.out.minibwa_summary).set{logs}
+            samtools_sam2bam_minibwa(minibwa.out.tuple_sample_sam)
+            samtools_sort_minibwa(samtools_sam2bam_minibwa.out.tuple_sample_bam, reference.collect(), params.filter_unmapped, params.cram)
+            samtools_index_minibwa(samtools_sort_minibwa.out, "alignment/minibwa")
+            samtools_index_minibwa.out.tuple_sample_ali.set{minibwa_ali}
+            sorted_ali.concat(minibwa_ali).set{sorted_ali}
+            if(params.fastqc && !params.cram){
+                fastqc_ali_minibwa(minibwa_ali, "fastqc/minibwa", "minibwa")
+                logs.concat(fastqc_ali_minibwa.out).set{logs}
+            }
+            if(params.samtools_stats){
+                samtools_stats_ali_minibwa(minibwa_ali, reference.collect(), "samtools_stats/minibwa", "minibwa")
+                logs.concat(samtools_stats_ali_minibwa.out).set{logs}
+            }
+        }
+
         // ------------------- minimap2 -----------------
         if ("minimap2" in aligner_list ){
             // index
@@ -1504,6 +1502,36 @@ workflow {
 }
 
 
+def getAlignerOptions() {
+    return [
+        bbmap_options: params.bbmap_options ?: "",
+        bowtie_options: params.bowtie_options ?: "",
+        bowtie2_options: params.bowtie2_options ?: "",
+        bwaaln_options: params.bwaaln_options ?: "",
+        bwamem_options: params.bwamem_options ?: "",
+        bwamem2_options: params.bwamem2_options ?: "",
+        bwamem3_options: params.bwamem3_options ?: "",
+        bwasw_options: params.bwasw_options ?: "",
+        bwafastalignaln_options: params.bwafastalignaln_options ?: "",
+        bwafastalignmem_options: params.bwafastalignmem_options ?: "",
+        bwafastalignsw_options: params.bwafastalignsw_options ?: "",
+        dragmap_options: params.dragmap_options ?: "",
+        graphmap2_options: params.graphmap2_options ?: "",
+        hisat2_options: params.hisat2_options ?: "",
+        kallisto_options: params.kallisto_options ?: "",
+        last_options: params.last_options ?: "",
+        minibwa_options: params.minibwa_options ?: "",
+        minimap2_options: params.minimap2_options ?: "",
+        ngmlr_options: params.ngmlr_options ?: "",
+        novoalign_options: params.novoalign_options ?: "",
+        nucmer_options: params.nucmer_options ?: "",
+        salmon_options: params.salmon_options ?: "",
+        star_options: params.star_options ?: "",
+        subread_options: params.subread_options ?: "",
+        sublong_options: params.sublong_options ?: ""
+    ]
+}
+
 //*************************************************
 def header(){
     // Log colors ANSI codes
@@ -1597,6 +1625,8 @@ def helpMSG() {
         --hisat2_options            additional options for hisat2
         --kallisto_options          additional options for kallisto
         --kallisto_index_options    additional options for kallisto index
+        --minibwa_options           additional options for minibwa map
+        --minibwa_index_options     additional options for minibwa index
         --minimap2_options          additional options for minimap2 (default: -a (to get sam output))
         --minimap2_index_options    additional options for minimap2 index
         --ngmlr_options             additional options for ngmlr
@@ -1695,6 +1725,12 @@ def printAlignerOptions(aligner_list) {
     kallisto parameters
         kallisto_options        : ${params.kallisto_options}
         kallisto_index_options  : ${params.kallisto_index_options}
+    """}
+    if ("minibwa" in aligner_list){
+        sentence += """
+    minibwa parameters
+        minibwa_options         : ${params.minibwa_options}
+        minibwa_index_options   : ${params.minibwa_index_options}
     """}
     if ("minimap2" in aligner_list){
         sentence += """

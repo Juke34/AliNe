@@ -125,6 +125,14 @@ module_order:
         path_filters:
           - "*last_*.txt"
     - fastqc:
+        name: "FastQC (minibwa)"
+        path_filters:
+          - "*minibwa_logs/*"
+    - samtools:
+        name: "Samtools stats (minibwa)"
+        path_filters:
+          - "*minibwa_*.txt"
+    - fastqc:
         name: "FastQC (minimap2)"
         path_filters:
           - "*minimap2_logs/*"

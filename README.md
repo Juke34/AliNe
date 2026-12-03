@@ -61,6 +61,7 @@ You can choose to run one or several aligner in parallel.
 | hisat2 | ✅ | ✅ | ⚠️ | ⚠️ |
 | kallisto | ✅ | ✅ | ⚠️ | ⚠️ |
 | last | ⚠️ | ⚠️ R1 and R2 independently aligned then merged with maf-convert | ✅ | ✅ |
+| minibwa | ✅ | ✅ | ⚠️ | ⚠️ |
 | minimap2 | ✅ | ✅ | ✅ | ✅ |
 | ngmlr | ⚠️ | ⚠️ R1 and R2 independently aligned then merged with cat | ✅ | ✅ |
 | novoalign | ✅ | ✅ | ✅ | ⚠️ |
@@ -79,6 +80,8 @@ You can choose to run one or several aligner in parallel.
 It is possible to bypass the default authorized read type using the AliNe --relax parameter.
 
 BWA-MEM3 is intended for short reads; long-read inputs produce a warning and no automatic long-read preset is applied. Use `--aligner bwamem3` and pass alignment options with `--bwamem3_options` (for example, `--bwamem3_options "-k 25"`).
+
+Minibwa supports short and accurate long reads, but not spliced RNA-seq or noisy long reads; alternate contigs should be excluded from the reference. Use `--aligner minibwa` with `--minibwa_options` for mapping options. Output must remain SAM (do not use `-f`). For directional bisulfite alignment, use `--minibwa_index_options='--meth' --minibwa_options='--meth'`.
 
 ### Aligner and library types accepted
 
@@ -103,6 +106,7 @@ It is then translated to the correct option in the following aligners:
 | hisat2 | --fr / --rf / --ff | I / O / M | read orientation |
 | kallisto | --fr-stranded / --rf-stranded | I / O | read orientation |
 | last | 🚫 | 🚫 | 🚫 |
+| minibwa | 🚫 | 🚫 | 🚫 |
 | minimap2 | 🚫 | 🚫 | 🚫 |
 | ngmlr | 🚫 | 🚫 | 🚫 |
 | novoalign | 🚫 | 🚫 | 🚫 |
@@ -142,6 +146,7 @@ If you provide an annotation file the pipeline will pass automatically the file 
 | hisat2 | 🚫 |
 | kallisto | 🚫 |
 | last | 🚫 |
+| minibwa | 🚫 |
 | minimap2 | 🚫 |
 | ngmlr | 🚫 |
 | novoalign | 🚫 |
@@ -356,7 +361,7 @@ On success you should get a message looking like this:
                                         control1,path/to/data1.fastq.gz,,auto,short_single,rna
                                         control2,path/to/data2_R1.fastq.gz,path/to/data2_R2.fastq.gz,auto,short_paired,rna
         --reference                 path to the reference file (fa, fa.gz, fasta or fasta.gz)
-        --aligner                   aligner(s) to use among this list (comma or space separated) [bbmap, bowtie, bowtie2, bwaaln, bwafastalignmem, bwamem, bwamem2, bwamem3, bwasw, dragmap, graphmap2, hisat2, kallisto, minimap2, novoalign, nucmer, ngmlr, salmon, star, subread, sublong]
+        --aligner                   aligner(s) to use among this list (comma or space separated) [bbmap, bowtie, bowtie2, bwaaln, bwafastalignmem, bwamem, bwamem2, bwamem3, bwasw, dragmap, graphmap2, hisat2, kallisto, last, minibwa, minimap2, novoalign, nucmer, ngmlr, salmon, star, subread, sublong]
         --outdir                    path to the output directory (default: alignment_results)
         --annotation                [Optional][used by graphmap2, STAR, subread] Absolute path to the annotation file (gtf or gff3)
 
@@ -393,6 +398,8 @@ On success you should get a message looking like this:
         --hisat2_options            additional options for hisat2
         --kallisto_options          additional options for kallisto
         --kallisto_index_options    additional options for kallisto index
+        --minibwa_options           additional options for minibwa map
+        --minibwa_index_options     additional options for minibwa index
         --minimap2_options          additional options for minimap2 (default: -a (to get sam output))
         --minimap2_index_options    additional options for minimap2 index
         --ngmlr_options             additional options for ngmlr
