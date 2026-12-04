@@ -20,15 +20,12 @@ jobs:
 
     # The type of runner that the job will run on
     runs-on: ubuntu-24.04
-    services:
-      docker:
-        image: docker:dind
-        options: --privileged --shm-size=2g
-        volumes:
-          - /var/run/docker.sock:/var/run/docker.sock:ro
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
+      - name: Check runner Docker
+        run: docker info
+
       # Install/cache OpenJDK
       - name: Cache OpenJDK
         id: cache-openjdk
@@ -64,42 +61,24 @@ jobs:
           sudo apt-get clean
           df -h
           
-      # Run tests sequentialy
+      # Run tests sequentialy with cache between runs
       - name: test short single
         run: nextflow run -ansi-log -profile docker,test_illumina_single aline.nf
-
-      - name: Cleanup Docker
-        run: docker system prune -af || true
         
       - name: test short single cram
         run: nextflow run -ansi-log -profile docker,test_illumina_single aline.nf --cram --filter_unmapped
-
-      - name: Cleanup Docker
-        run: docker system prune -af || true
-        
+       
       - name: test short paired
         run: nextflow run -ansi-log -profile docker,test_illumina_paired aline.nf
-
-      - name: Cleanup Docker
-        run: docker system prune -af || true
         
       - name: test ont
         run: nextflow run -ansi-log -profile docker,test_ont aline.nf
 
-      - name: Cleanup Docker
-        run: docker system prune -af || true
-        
       - name: test pacbio
         run: nextflow run -ansi-log -profile docker,test_pacbio aline.nf
-
-      - name: Cleanup Docker
-        run: docker system prune -af || true
         
       - name: test csv
         run: nextflow run -ansi-log -profile docker,test_csv aline.nf
-
-      - name: Cleanup Docker
-        run: docker system prune -af || true
         
       - name: test remote
         run: nextflow run -ansi-log -profile docker,test_remote aline.nf
